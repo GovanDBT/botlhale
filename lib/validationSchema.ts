@@ -98,3 +98,11 @@ export const resetPasswordSchema = z.object({
     message: "Passwords do not match",
     path: ["confirmPassword"],
   });
+
+// validate subject registration input
+export const subjectSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, "Subject name is required!"),
+  level: z.string().min(1, "Education level is required"),
+  description: z.string().optional(),
+})
