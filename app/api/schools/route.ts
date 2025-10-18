@@ -1,5 +1,5 @@
 // app/api/schools/route.ts
-// schools response api's - POST, GET
+// schools response api's - POST, GET, PATCH, DELETE
 // TODO: reduce frequent calls to the supabase while checking school name, email, and phone
 import { NextRequest, NextResponse } from "next/server";
 import { schoolSchema } from "@/lib/validationSchema";
@@ -43,11 +43,23 @@ export async function GET() {
 // POST /schools - creates a new school
 export async function POST(request: NextRequest) {
   try {
+    let accessToken;
     // create a new body request
     const body = await request.json();
 
-    // get current users access token
-    const accessToken = await getAccessToken(request);
+    try {
+      // get current users access token
+      accessToken = await getAccessToken(request);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to fetch user access token!";
+      return NextResponse.json(
+        {
+          success: false,
+          message,
+        },
+        { status: 401 }
+      );
+    }
 
     // Fetch the current user's role
     const userRole = await getUserRole(accessToken.toString());
